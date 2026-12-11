@@ -14,7 +14,7 @@ REM  it was made with the same Python version (major.minor) as the
 REM  environment's; otherwise requirements-dev.txt (requirements.txt +
 REM  PyInstaller), e.g. for another Python or Anaconda. The first run with no
 REM  lock file writes requirements-lock.txt - commit it.
-REM  Desktop folder "StoppedFlowKinetiX (Python)" with four shortcuts:
+REM  Desktop folder "Python programs\StoppedFlowKinetiX (Python)" with four shortcuts:
 REM    "StoppedFlowKinetiX"              starts the program (pythonw.exe, no console)
 REM    "StoppedFlowKinetiX_env Terminal" command prompt here, environment active
 REM    "Run tests"                       that terminal, running  pytest -v  (log: tools\logs\tests_last_run.txt)
@@ -174,10 +174,11 @@ if errorlevel 1 echo (not every library could be loaded now - that is fine, it h
 "%VPY%" -m compileall -q src >nul
 echo Ready.
 
-echo Creating the desktop folder "%APP_NAME% (Python)" with four shortcuts ...
+echo Creating the folder "%APP_NAME% (Python)" in the desktop folder "Python programs" with four shortcuts ...
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$d=[Environment]::GetFolderPath('Desktop'); $f=Join-Path $d '%APP_NAME% (Python)';" ^
+  "$d=[Environment]::GetFolderPath('Desktop'); $o=Join-Path $d '%APP_NAME% (Python)'; $f=Join-Path (Join-Path $d 'Python programs') '%APP_NAME% (Python)';" ^
   "New-Item -ItemType Directory -Force -Path $f | Out-Null;" ^
+  "if (Test-Path -LiteralPath $o) { Get-ChildItem -LiteralPath $o -Filter *.lnk | Remove-Item; if (-not (Get-ChildItem -LiteralPath $o -Force)) { Remove-Item -LiteralPath $o } };" ^
   "foreach ($old in @('%ENV_NAME% Terminal.lnk', '%APP_NAME% (Python).lnk')) { Remove-Item -LiteralPath (Join-Path $d $old) -ErrorAction SilentlyContinue };" ^
   "$w=New-Object -ComObject WScript.Shell; $q=[char]34; $p='%~dp0'; $term=$p+'%ENV_NAME% Terminal.bat';" ^
   "function L($n, $t, $a, $i, $c) { $s=$w.CreateShortcut((Join-Path $f ($n+'.lnk'))); $s.TargetPath=$t; $s.Arguments=$a; $s.WorkingDirectory=$p; $s.IconLocation=$i; $s.Description=$c; $s.Save() };" ^
@@ -188,7 +189,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
 if errorlevel 1 (
     echo Creating the shortcuts failed - use "%ENV_NAME% Terminal.bat" in this folder instead.
 ) else (
-    echo On the desktop, folder "%APP_NAME% (Python)":
+    echo On the desktop, in "Python programs", folder "%APP_NAME% (Python)":
     echo     "%APP_NAME%"               starts the program
     echo     "%ENV_NAME% Terminal"      command prompt here, environment active
     echo     "Run tests"                pytest -v
